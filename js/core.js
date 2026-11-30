@@ -6,6 +6,7 @@
 'use strict';
 
 const CFG = Object.assign({ API_URL: '', LOGO: 'logo.png', PERMISSION_HOURS: 4, WEEKEND: [5, 6] }, window.JMG_CONFIG || {});
+const Brand = window.Brand;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -55,13 +56,13 @@ const I18N = {
     role_Employee: 'موظف', role_Manager: 'مدير مباشر', role_HR: 'موارد بشرية',
     loading: 'جارٍ التحميل…', btn_close: 'إغلاق', btn_no: 'لأ، رجوع', btn_yes: 'أيوه، كمّل', btn_save: 'حفظ', btn_copy: 'نسخ', copied: 'اتنسخ',
 
-    login_h: 'أهلاً بيك في بوابة JMG', login_p: 'سجّل دخولك بالإيميل أو الكود الوظيفي وكمّل شغلك.', login_card: 'تسجيل الدخول',
+    login_h: 'أهلاً بيك في بوابة {company}', login_p: 'سجّل دخولك بالإيميل أو الكود الوظيفي وكمّل شغلك.', login_card: 'تسجيل الدخول',
     f_login: 'الإيميل أو الكود الوظيفي', f_password: 'كلمة المرور', btn_login: 'دخول',
 
     err_BAD_LOGIN: 'البيانات دي مش مظبوطة، راجعها وجرّب تاني', err_FROZEN: 'الحساب ده متجمّد دلوقتي، كلّم الموارد البشرية',
     err_AUTH: 'الجلسة خلصت، سجّل دخولك تاني', err_FORBIDDEN: 'مش مسموحلك تعمل العملية دي',
     err_NO_LEAVE_BALANCE: 'رصيد الإجازات مش كفاية للمدة دي', err_NO_PERM_HOURS: 'رصيد الأذونات الشهري مش كفاية للمدة دي',
-    err_BAD_RANGE: 'راجع التواريخ أو الساعات، البداية لازم تيجي قبل النهاية', err_MISSING: 'كمّل البيانات المطلوبة الأول',
+    err_BAD_RANGE: 'راجع التواريخ أو الساعات: لازم البداية تيجي قبل النهاية', err_MISSING: 'كمّل البيانات المطلوبة الأول',
     err_LOCKED: 'الطلب ده اتقفل ومينفعش يتعدّل', err_NOT_FOUND: 'مش لاقيين العنصر ده',
     err_EMAIL_EXISTS: 'الإيميل ده مسجّل قبل كده', err_WRONG_PASSWORD: 'كلمة المرور الحالية مش صح',
     err_WEAK_PASSWORD: 'كلمة المرور لازم تكون ٨ حروف على الأقل', err_BAD_EMAIL: 'الإيميل مش مكتوب صح',
@@ -72,13 +73,13 @@ const I18N = {
     th_no: 'رقم الطلب', th_type: 'النوع', th_details: 'التفاصيل', th_status: 'الحالة', th_action: 'الإجراء', th_emp: 'الموظف',
     th_name: 'الاسم', th_dept: 'القسم', th_manager: 'المدير', th_balance: 'رصيد الإجازات',
     det_leave: 'من {from} إلى {to} ({n} يوم عمل)', det_perm: 'يوم {date} من {from} إلى {to} ({n} ساعة)', det_mission: 'مأمورية إلى {dest} يوم {date}',
-    exp_yes: 'محتاجة سلفة / بدل انتقال', exp_no: 'من غير سلفة', mgr_note: 'ملاحظة المدير: {note}',
+    exp_yes: 'فيه مصاريف انتقالات', exp_no: 'من غير مصاريف انتقالات', mgr_note: 'ملاحظة المدير: {note}',
     u_days: 'يوم', u_hours: 'ساعة',
 
-    emp_sub: 'ده ملخص رصيدك وطلباتك. كل حاجة قدامك في مكان واحد.',
+    emp_sub: 'ده ملخص رصيدك وطلباتك، وكل حاجة في مكان واحد.',
     btn_new_req: 'تقديم طلب جديد', btn_my_reqs: 'طلباتي',
     c_leave: 'الإجازات السنوية', c_total: 'الإجمالي', c_used: 'المستهلك', c_left: 'المتبقي', c_pending_n: 'منهم {n} قيد الانتظار',
-    c_perm: 'رصيد الأذونات الشهري', perm_note: '٤ ساعات كل شهر، بتتجدد أول الشهر ومبتتنقلش للشهر اللي بعده.',
+    c_perm: 'رصيد الأذونات الشهري', perm_note: 'رصيد الأذونات ٤ ساعات في الشهر، بيتجدد أول الشهر ومش بيتنقل للشهر اللي بعده.',
     acc_title: 'عندك {n} طلب قيد الانتظار', acc_none: 'مفيش طلبات معلّقة دلوقتي',
     acc_p: 'هنبلغك أول ما مديرك يرد.', acc_p0: 'تقدر تقدّم طلب جديد في أي وقت من هنا.',
     form_title: 'تقديم طلب جديد', f_type: 'نوع الطلب',
@@ -101,7 +102,7 @@ const I18N = {
     h_total: 'إجمالي الموظفين', h_active: 'حسابات شغّالة', h_frozen: 'حسابات متجمّدة', h_pending: 'طلبات معلّقة',
     add_title: 'إضافة موظف جديد', f_name: 'اسم الموظف', f_email: 'الإيميل (اختياري)', f_balance: 'رصيد الإجازات السنوي (يوم)', f_manager: 'المدير المباشر',
     f_dept: 'القسم', f_role: 'صلاحية الحساب', f_temp_pass: 'كلمة مرور مؤقتة', ph_temp: 'سيبها فاضية وهنولّد واحدة', none_opt: 'من غير مدير', btn_save_emp: 'حفظ الموظف',
-    emp_created_title: 'الموظف اتضاف', emp_created_body: 'ادّي الموظف بيانات الدخول دي. كلمة المرور مش هتظهر تاني.', cred_id: 'الكود الوظيفي', cred_pass: 'كلمة المرور المؤقتة',
+    emp_created_title: 'الموظف اتضاف', emp_created_body: 'سلّم الموظف بيانات الدخول دي. كلمة المرور مش هتظهر تاني.', cred_id: 'الكود الوظيفي', cred_pass: 'كلمة المرور المؤقتة',
     users_title: 'الموظفين', btn_freeze: 'تجميد الحساب', btn_unfreeze: 'إلغاء التجميد', btn_delete: 'مسح الموظف', btn_edit_bal: 'تعديل الرصيد', btn_reset_pw: 'إعادة تعيين كلمة المرور',
     confirm_delete: 'هتمسح {name} نهائياً. متأكد؟', confirm_freeze: 'تجمّد حساب {name}؟', confirm_unfreeze: 'ترجّع حساب {name} شغّال؟',
     edit_bal_title: 'تعديل رصيد {name}', f_new_balance: 'الرصيد السنوي الجديد (يوم)', toast_saved: 'اتحفظ', toast_deleted: 'الموظف اتمسح', toast_frozen: 'الحساب اتجمّد', toast_unfrozen: 'الحساب رجع شغّال',
@@ -109,10 +110,10 @@ const I18N = {
     sheet_users: 'الموظفين', sheet_reqs: 'الطلبات', sheet_perms: 'الأذونات', sheet_att: 'الحضور والغياب', col_date: 'التاريخ', col_hours: 'الساعات', col_days: 'الأيام',
     empty_users: 'مفيش موظفين لسه. ابدأ بإضافة أول موظف.', left_of: '{r} من {t}',
     no_dept: 'من غير قسم', btn_edit_emp: 'تعديل البيانات', edit_emp_title: 'تعديل بيانات {name}', f_manager2: 'مدير تاني للموافقة (اختياري)',
-    f_approval_depts: 'الأقسام اللي بيديرها المدير (بيوافق على طلباتها)', approval_hint: 'المدير بيشوف الموظفين المعيّنين عليه + موظفي الأقسام اللي بتحددها هنا بس، ومبيشوفش أي قسم تاني. وبيظهر في قايمة المديرين لما تختار قسمه أو أي قسم محدد له.',
+    f_approval_depts: 'الأقسام اللي المدير بيشوف موظفيها وبيوافق على طلباتها', approval_hint: 'المدير بيشوف الموظفين المعيّنين عليه + موظفي الأقسام اللي بتختارها هنا بس، ومبيشوفش أي قسم تاني. وبيظهر في قايمة "المدير المباشر" لما تختار قسمه أو أي قسم اتحدد له.',
     f_email_optin: 'فعّل تنبيهات الإيميل ليه', appr_label: 'بيوافق على: {list}',
     dept_title: 'الأقسام', dept_hint: 'القسم اختياري لأي موظف. تقدر تضيف وتعدّل وتمسح الأقسام من هنا.', ph_dept_new: 'اسم القسم الجديد', btn_add_dept: 'إضافة قسم',
-    rename_dept_title: 'تعديل اسم القسم', f_dept_name: 'اسم القسم', confirm_del_dept: 'هتمسح قسم {name}. الموظفين اللي فيه هيبقوا من غير قسم. متأكد؟',
+    rename_dept_title: 'تعديل اسم القسم', f_dept_name: 'اسم القسم', confirm_del_dept: 'هتمسح قسم {name}، والموظفين اللي فيه هيبقوا من غير قسم. متأكد؟',
     toast_dept_added: 'القسم اتضاف', toast_dept_renamed: 'اسم القسم اتعدّل', toast_dept_deleted: 'القسم اتمسح', toast_emp_saved: 'بيانات الموظف اتحفظت',
     flt_search: 'ابحث بالاسم أو الكود', flt_all_depts: 'كل الأقسام', flt_all_roles: 'كل الأدوار', flt_all_emps: 'كل الموظفين', flt_all_status: 'كل الحالات', flt_none: 'مفيش نتايج بالفلتر ده',
     export_title: 'تصدير تقرير Excel', f_ex_emp: 'الموظف', f_ex_dept: 'القسم', f_ex_period: 'الفترة', ex_all: 'كل البيانات', ex_range: 'فترة محددة', f_from: 'من', f_to: 'إلى',
@@ -120,79 +121,91 @@ const I18N = {
 
 
     nav_attendance: 'الحضور والمرتبات', f_jobtitle: 'الدور الوظيفي', no_title: 'من غير دور وظيفي', f_code: 'كود الموظف (اختياري)', ph_code: 'سيبه فاضي وهنولّد كود', f_salary: 'المرتب الشهري (ج.م)',
-    f_shift: 'الشيفت (مواعيد العمل)', no_shift: 'الشيفت الافتراضي', mgr_dept_none: 'مفيش مدير متحدد للقسم ده. حدده من تعديل المدير.',
-    err_BAD_CODE: 'الكود لازم يكون حروف إنجليزي أو أرقام بس (لحد 20 خانة)', err_CODE_EXISTS: 'الكود ده موجود قبل كده عند موظف تاني', err_TITLE_EXISTS: 'الدور الوظيفي ده موجود قبل كده',
+    f_shift: 'الشيفت (مواعيد العمل)', no_shift: 'الشيفت الافتراضي', mgr_dept_none: 'مفيش مدير متحدد للقسم ده. حدده من تعديل بيانات المدير.',
+    err_BAD_CODE: 'الكود لازم يكون حروف إنجليزي أو أرقام بس، وأقصى طول 20 خانة', err_CODE_EXISTS: 'الكود ده مستخدم عند موظف تاني', err_TITLE_EXISTS: 'الدور الوظيفي ده موجود قبل كده',
     err_BAD_TIME: 'راجع الوقت اللي كتبته', err_LAST_SHIFT: 'لازم يفضل شيفت واحد على الأقل',
-    title_title: 'الأدوار الوظيفية', title_hint: 'أضف أو عدّل أو امسح الأدوار اللي بتظهر لما تضيف موظف.', ph_title_new: 'دور وظيفي جديد', btn_add_title: 'إضافة', rename_title_title: 'تعديل الدور الوظيفي',
+    title_title: 'الأدوار الوظيفية', title_hint: 'أضف أو عدّل أو امسح الأدوار الوظيفية اللي بتظهر وإنت بتضيف موظف.', ph_title_new: 'دور وظيفي جديد', btn_add_title: 'إضافة', rename_title_title: 'تعديل الدور الوظيفي',
     confirm_del_title: 'هتمسح دور {name}. الموظفين عليه هيبقوا من غير دور. متأكد؟', toast_title_added: 'الدور الوظيفي اتضاف', toast_title_renamed: 'الدور الوظيفي اتعدّل', toast_title_deleted: 'الدور الوظيفي اتمسح',
-    mail_on: 'الإيميل شغّال', mail_off: 'التنبيهات مقفولة', mail_none: 'مفيش إيميل',
-    maillog_title: 'سجل الإيميلات', maillog_hint: 'آخر الإيميلات اللي النظام حاول يبعتها. لو في فشل هتلاقي السبب جنبه.', th_time: 'الوقت', th_to: 'إلى', th_subject: 'الموضوع',
-    ml_Pending: 'مستني', ml_Sent: 'اتبعت', ml_Failed: 'فشل', quota_left: 'الباقي من حد الإرسال النهارده: {n}', no_mail_log: 'لسه مفيش إيميلات اتبعتت',
-    dirty_msg: 'عندك تعديلات لسه ما اتحفظتش. دوس "حفظ" قبل ما تقفل الصفحة.', btn_test_mail: 'ابعتلي إيميل تجريبي', toast_test_ok: 'اتبعت إيميل تجريبي على {email}', test_fail: 'ماقدرناش نبعت الإيميل: {err}', test_need_email: 'اكتب إيميلك واحفظه الأول',
-    att_sub: 'دوّر على موظف بالاسم أو الكود وشوف حضوره ومرتبه.', f_search_emp: 'ابحث بالاسم أو الكود', ph_search_emp: 'اكتب اسم الموظف أو كوده…', f_month: 'الشهر', btn_upload_punch: 'رفع ملف البصمة', btn_export_payroll: 'تصدير المرتبات',
+    mail_on: 'الإيميل شغّال', mail_off: 'التنبيهات متوقفة', mail_none: 'مفيش إيميل',
+    maillog_title: 'سجل الإيميلات', maillog_hint: 'آخر الإيميلات اللي حاول النظام يبعتها. لو واحد فشل، السبب بيظهر جنبه.', th_time: 'الوقت', th_to: 'إلى', th_subject: 'الموضوع',
+    ml_Pending: 'في الانتظار', ml_Sent: 'اتبعت', ml_Failed: 'فشل', quota_left: 'المتبقي من حد الإرسال النهارده: {n}', no_mail_log: 'لسه مفيش إيميلات اتبعتت',
+    dirty_msg: 'في تغييرات لسه ما اتحفظتش. اضغط "حفظ" قبل ما تقفل الصفحة.', btn_test_mail: 'ابعتلي إيميل تجربة', toast_test_ok: 'اتبعت إيميل تجربة على {email}', test_fail: 'ماقدرناش نبعت الإيميل: {err}', test_need_email: 'اكتب إيميلك واحفظه الأول',
+    att_sub: 'ابحث عن موظف بالاسم أو الكود وشوف حضوره ومرتبه.', f_search_emp: 'ابحث بالاسم أو الكود', ph_search_emp: 'اكتب اسم الموظف أو كوده…', f_month: 'الشهر', btn_upload_punch: 'رفع ملف البصمة', btn_export_payroll: 'تصدير المرتبات',
     att_pick: 'اختار موظف من البحث عشان يظهر حضوره ومرتبه.', att_none: 'مفيش موظف بالاسم أو الكود ده',
     th_date: 'التاريخ', th_day: 'اليوم', th_shift: 'الشيفت', th_in: 'أول بصمة', th_out: 'آخر بصمة', th_punches: 'كل البصمات', th_late: 'التأخير (دقيقة)', th_ded_days: 'الخصم (أيام)', th_ded_amt: 'الخصم (ج.م)',
-    d_present: 'حاضر', d_absent: 'غياب', d_leave: 'إجازة معتمدة', d_mission: 'مأمورية', d_off: 'إجازة أسبوعية', d_nodata: 'مفيش بصمة', d_pending: 'لسه',
-    sum_salary: 'المرتب', sum_rate: 'سعر اليوم', sum_present: 'أيام الحضور', sum_absent: 'أيام الغياب', sum_leave: 'أيام الإجازة المخصومة', sum_late: 'مرات التأخير', sum_ded: 'إجمالي الخصم', sum_net: 'صافي المرتب', cur: 'ج.م',
-    no_data_note: 'مفيش بصمات متسجّلة للموظف ده في الشهر ده. الغياب والتأخير بيتحسبوا بس بعد رفع ملف البصمة، لكن الإجازات المعتمدة بتتخصم.',
-    rules_title: 'قواعد التأخير والخصم', rules_hint: 'حدد بعد كام دقيقة تأخير يتخصم ربع يوم أو نص يوم أو يوم. الأقل من أول مستوى مفيهوش خصم.',
+    d_present: 'حاضر', d_absent: 'غياب', d_leave: 'إجازة معتمدة', d_mission: 'مأمورية', d_off: 'راحة أسبوعية', d_nodata: 'مفيش بصمة', d_pending: 'لسه جاي',
+    sum_salary: 'المرتب', sum_rate: 'قيمة اليوم', sum_present: 'أيام الحضور', sum_absent: 'أيام الغياب', sum_leave: 'أيام إجازة اتخصمت', sum_late: 'عدد مرات التأخير', sum_ded: 'إجمالي الخصومات', sum_net: 'صافي المرتب', cur: 'ج.م',
+    no_data_note: 'مفيش بصمات مسجّلة للموظف ده في الفترة دي. الغياب والتأخير بيتحسبوا بعد رفع ملف البصمة بس. أما الإجازات المعتمدة فبتتخصم لو القواعد بتقول كده.',
+    rules_title: 'قواعد التأخير والخصم', rules_hint: 'حدد بعد كام دقيقة تأخير يتخصم ربع يوم أو نص يوم أو يوم كامل. التأخير الأقل من أول مستوى مفيهوش خصم.',
     tier_after: 'بعد', tier_min: 'دقيقة تأخير', tier_deduct: 'يتخصم', ded_025: 'ربع يوم', ded_05: 'نص يوم', ded_075: 'تلات أرباع يوم', ded_1: 'يوم', ded_15: 'يوم ونص', ded_2: 'يومين',
-    btn_add_tier: 'إضافة مستوى', f_day_basis: 'سعر اليوم = المرتب ÷', basis_30: '30 يوم', basis_working: 'أيام العمل الفعلية في الشهر', f_deduct_leave: 'اخصم أيام الإجازة المعتمدة من المرتب',
+    btn_add_tier: 'إضافة مستوى', f_day_basis: 'قيمة اليوم = المرتب ÷', basis_30: '30 يوم', basis_working: 'أيام العمل الفعلية في الشهر', f_deduct_leave: 'اخصم أيام الإجازة المعتمدة من المرتب',
     btn_save_rules: 'حفظ القواعد', toast_rules: 'القواعد اتحفظت',
-    shifts_title: 'الشيفتات (مواعيد العمل)', shifts_hint: 'أول شيفت هو الافتراضي للموظفين اللي مالهمش شيفت. التأخير بيتحسب من بداية الشيفت.', f_shift_name: 'اسم الشيفت', f_shift_start: 'بداية الشغل', f_shift_end: 'نهاية الشغل',
+    shifts_title: 'الشيفتات (مواعيد العمل)', shifts_hint: 'أول شيفت في القايمة هو الافتراضي لأي موظف ملوش شيفت. التأخير بيتحسب من بداية الشيفت.', f_shift_name: 'اسم الشيفت', f_shift_start: 'بداية الشغل', f_shift_end: 'نهاية الشغل',
     btn_add_shift: 'إضافة شيفت', edit_shift_title: 'بيانات الشيفت', confirm_del_shift: 'هتمسح شيفت {name}. الموظفين عليه هيرجعوا للشيفت الافتراضي. متأكد؟', toast_shift_saved: 'الشيفت اتحفظ', toast_shift_deleted: 'الشيفت اتمسح',
-    up_title: 'رفع ملف البصمة', up_hint: 'ارفع ملف Excel أو CSV من جهاز البصمة، وراجع الأعمدة والمعاينة قبل الرفع. لو رفعت نفس اليوم تاني بيتدمج من غير تكرار.',
+    up_title: 'رفع ملف البصمة', up_hint: 'ارفع ملف Excel أو CSV طالع من جهاز البصمة، واتأكد من الأعمدة والمعاينة قبل الرفع. لو رفعت نفس اليوم مرة تانية، البيانات بتتدمج من غير تكرار.',
     f_file: 'ملف البصمة', f_col_code: 'عمود الكود', f_col_name: 'عمود الاسم (اختياري)', f_col_dept: 'عمود القسم (اختياري)', f_col_date: 'عمود التاريخ', f_col_time: 'عمود الوقت', f_col_time2: 'عمود وقت تاني (اختياري)',
-    f_combined: 'التاريخ والوقت في نفس العمود', up_none: '— مفيش —', up_preview: 'معاينة أول الصفوف', up_rows_found: 'اتقرا {n} صف صالح ({d} يوم) وتجاهلنا {b} صف مش مفهوم', btn_upload: 'رفع البيانات', up_progress: 'جارٍ الرفع… {p}%',
+    f_combined: 'التاريخ والوقت في نفس العمود', up_none: '— مفيش —', up_preview: 'معاينة أول الصفوف', up_rows_found: 'اتقرا {n} صف سليم ({d} يوم)، وتجاهلنا {b} صف مش مفهوم.', btn_upload: 'رفع البيانات', up_progress: 'جارٍ الرفع… {p}%',
     up_done: 'اترفع {added} يوم جديد وتحدّث {updated} يوم', up_unknown: 'أكواد مش مسجّلة في الموقع ({n}): {list}', err_up_cols: 'اختار عمود الكود والتاريخ والوقت', err_up_file: 'مش قادر أقرا الملف ده', up_sheet: 'الشيت',
     pay_title: 'تصدير المرتبات', pay_from: 'من شهر', pay_to: 'إلى شهر', pay_sheet: 'المرتبات', pay_details: 'التفاصيل', pay_empty: 'مفيش بيانات في الاختيار ده',
     col_code: 'الكود', col_name: 'الاسم', col_dept: 'القسم', col_title: 'الدور الوظيفي', col_salary: 'المرتب', col_rate: 'سعر اليوم', col_present: 'أيام الحضور', col_absent: 'أيام الغياب', col_leave: 'أيام الإجازة المخصومة',
     col_late_n: 'مرات التأخير', col_late_days: 'خصم التأخير (أيام)', col_ded_days: 'إجمالي الخصم (أيام)', col_ded_amt: 'إجمالي الخصم (ج.م)', col_net: 'صافي المرتب', col_status: 'الحالة', col_first: 'أول بصمة', col_last: 'آخر بصمة',
     col_punches: 'كل البصمات', col_late_min: 'تأخير (دقيقة)', totals: 'الإجمالي',
 
-    f_col_name_req: 'عمود الاسم', f_name_ar: 'الاسم بالعربي', f_name_en: 'الاسم بالإنجليزي', name_auto_hint: 'بيتترجموا تلقائي من الاسم. لو اتغيّر الاسم بيتترجم تاني، وتقدر تكتب الصيغة اللي تعجبك.', f_frozen: 'الحساب متجمّد (مش هيقدر يدخل)', new_value_hint: 'لو كتبت اسم جديد بيتضاف تلقائي',
-    btn_import_emps: 'استيراد موظفين', imp_title: 'استيراد موظفين من ملف', imp_hint: 'ارفع شيت Excel أو CSV فيه الموظفين (أو ملف البصمة). نزّل الفورم واملاه وارجع ارفعه. الأقسام والأدوار الوظيفية الجديدة بتتعمل لوحدها.',
-    btn_dl_template: 'تنزيل فورم Excel', f_imp_mode: 'لو الكود موجود قبل كده', imp_skip: 'تجاهله', imp_update: 'حدّث بياناته',
+    f_col_name_req: 'عمود الاسم', f_name_ar: 'الاسم بالعربي', f_name_en: 'الاسم بالإنجليزي', name_auto_hint: 'الاسم العربي والإنجليزي بيتترجموا تلقائي من الاسم اللي بتكتبه. لو غيّرت الاسم بيترجم من جديد، وتقدر تعدّل الصيغة بنفسك.', f_frozen: 'الحساب مجمّد (مش هيقدر يدخل)', new_value_hint: 'لو كتبت اسم جديد هيتضاف تلقائي',
+    btn_import_emps: 'استيراد موظفين', imp_title: 'استيراد موظفين من ملف', imp_hint: 'ارفع ملف Excel أو CSV فيه بيانات الموظفين (أو ملف البصمة). تقدر تنزّل الفورم الجاهز، تملاه، وترجّع ترفعه. أي قسم أو دور وظيفي جديد بيتضاف تلقائي.',
+    btn_dl_template: 'تنزيل الفورم (Excel)', f_imp_mode: 'لو الكود موجود قبل كده', imp_skip: 'تجاهل الصف', imp_update: 'حدّث بياناته',
     f_col_title: 'عمود الدور الوظيفي (اختياري)', f_col_email: 'عمود الإيميل (اختياري)', f_col_salary: 'عمود المرتب (اختياري)', f_col_balance: 'عمود رصيد الإجازات (اختياري)', f_col_shift: 'عمود الشيفت (اختياري)', f_col_manager: 'عمود المدير (اختياري)', f_col_role: 'عمود صلاحية الحساب (اختياري)',
-    imp_rows_found: 'اتقرا {n} موظف صالح من {t} صف', btn_import: 'استيراد', imp_progress: 'جارٍ الاستيراد… {p}%', err_imp_cols: 'اختار عمود الاسم على الأقل',
-    imp_result: 'اتضاف {c} موظف، وتحدّث {u}، وتجاهلنا {s}.', imp_new_depts: 'أقسام جديدة اتعملت: {list}', imp_new_titles: 'أدوار وظيفية جديدة اتعملت: {list}', imp_warn_email: 'فيه {n} إيميل مكرر أو غلط اتجاهلناه.', imp_warn_code: 'فيه {n} كود مش صالح اتجاهلناه.',
-    imp_creds_hint: 'كلمات المرور المؤقتة بتظهر هنا مرة واحدة بس. نزّل الملف وسلّمها لكل موظف.', btn_dl_creds: 'تنزيل بيانات الدخول (Excel)',
-    imp_col_email: 'الإيميل', imp_col_balance: 'رصيد الإجازات', imp_col_shift: 'الشيفت', imp_col_manager: 'المدير (كود أو اسم)', imp_col_role: 'صلاحية الحساب (موظف/مدير/HR)', imp_sheet: 'الموظفين',
-    up_register: 'سجّل الموظفين الجدد تلقائياً من الملف (بالكود والاسم والقسم والدور الوظيفي)', up_registered: 'اتسجّل {n} موظف جديد من الملف.',
+    imp_rows_found: 'اتقرا {n} موظف سليم من {t} صف', btn_import: 'استيراد', imp_progress: 'جارٍ الاستيراد… {p}%', err_imp_cols: 'اختار عمود الاسم على الأقل',
+    imp_result: 'اتضاف {c} موظف، واتحدّث {u}، وتجاهلنا {s}.', imp_new_depts: 'أقسام جديدة اتضافت: {list}', imp_new_titles: 'أدوار وظيفية جديدة اتضافت: {list}', imp_warn_email: 'تم تجاهل {n} إيميل مكرر أو مكتوب غلط.', imp_warn_code: 'تم تجاهل {n} كود غير صالح.',
+    imp_creds_hint: 'كلمات المرور المؤقتة بتظهر هنا مرة واحدة بس. نزّل الملف وسلّم كل موظف بياناته.', btn_dl_creds: 'تنزيل بيانات الدخول (Excel)',
+    imp_col_email: 'الإيميل', imp_col_balance: 'رصيد الإجازات', imp_col_shift: 'الشيفت', imp_col_manager: 'المدير (الكود أو الاسم)', imp_col_role: 'نوع الحساب (موظف / مدير / موارد بشرية)', imp_sheet: 'الموظفين',
+    up_register: 'سجّل الموظفين الجدد تلقائيًا من الملف (الكود والاسم والقسم والوظيفة)', up_registered: 'اتسجّل {n} موظف جديد من الملف.',
 
-    nav_mypay: 'حضوري ومرتبي', nav_team: 'بيانات الفريق', t_Advance: 'سلفة',
-    mypay_sub: 'حضورك وانصرافك ومرتبك والخصومات في مكان واحد. ده عرض للقراءة بس.', team_sub: 'دوّر على أي حد من فريقك وشوف حضوره والخصومات. مفيش حد غير فريقك بيظهر هنا.', readonly_note: 'عرض للقراءة بس، مفيش تعديل ولا تحميل.',
-    team_pick: 'اختار موظف من فريقك عشان تشوف بياناته.', team_empty: 'مفيش موظفين متحددين ليك لسه.',
-    f_notes: 'ملاحظات (اختياري)', f_area: 'المنطقة أو اسم المشروع', ph_area: 'مثلاً: العاصمة الإدارية - برج B', f_transport: 'فيه انتقالات؟', f_transport_amt: 'مبلغ الانتقالات (ج.م)', f_adv_amount: 'مبلغ السلفة (ج.م)',
-    loc_hint: 'لما تضغط الزرار هنسحب موقعك الحالي ونثبّته كدبوس على الخريطة.', loc_getting: 'جارٍ تحديد موقعك…',
-    adv_hint: 'أقصى سلفة ليك: {max} ج.م، بتتخصم على {n} قسط شهري. المتاح الشهر ده: {left} طلب.', adv_hint_nolimit: 'بتتخصم على {n} قسط شهري. المتاح الشهر ده: {left} طلب.', adv_no_salary: 'مفيش مرتب متسجّل ليك، كلّم الموارد البشرية عشان تقدر تطلب سلفة.',
-    btn_submit_Leave: 'إرسال طلب إجازة', btn_submit_Permission: 'إرسال طلب إذن', btn_submit_Mission: 'طلب مأمورية وتحديد موقعي', btn_submit_Advance: 'إرسال طلب سلفة',
-    err_PAST_MONTH: 'التواريخ القديمة مسموحة بس جوه الشهر الحالي', err_BAD_AMOUNT: 'اكتب مبلغ صحيح أكبر من صفر', err_NO_LOCATION: 'لازم نسجّل موقعك الحالي للمأمورية. فعّل الموقع في المتصفح وجرّب تاني',
-    err_ADV_MAX: 'المبلغ أكبر من الحد المسموح للسلفة', err_ADV_LIMIT: 'وصلت للحد الأقصى لطلبات السلفة الشهر ده', err_ADV_NO_SALARY: 'مفيش مرتب متسجّل ليك',
-    err_geo_denied: 'لازم تسمح للموقع عشان نسجّل المأمورية. افتح إعدادات المتصفح واسمح بالموقع للموقع ده وجرّب تاني.', err_geo_unavailable: 'مش قادرين نحدد موقعك. تأكد إن الموقع (GPS) شغّال وجرّب تاني.',
-    det_advance: 'سلفة بمبلغ {amount} ج.م على {n} قسط', exp_amt: 'انتقالات: {amount} ج.م', note_label: 'ملاحظات: {note}', view_location: 'عرض الموقع على الخريطة',
-    sum_transport: 'بدل الانتقالات (+)', sum_adv: 'قسط السلفة المخصوم', sum_adv_left: 'باقي السلفة', msn_title: 'المأموريات', col_notes: 'ملاحظات', col_area: 'المنطقة / المشروع', col_amount: 'المبلغ', col_link: 'رابط الموقع',
-    col_adv: 'قسط السلفة (−)', col_adv_left: 'باقي السلفة', col_transport: 'بدل انتقالات (+)',
-    adv_rules_title: 'قواعد السلف والمأموريات', adv_rules_hint: 'الحد الأقصى للسلفة بيتحسب من المرتب ومن مبلغ ثابت، والأقل هو اللي بيتطبق. القسط بيتخصم من المرتب تلقائي.', f_adv_pct: 'أقصى نسبة من المرتب (%) — صفر = بدون', f_adv_max: 'أقصى مبلغ ثابت (ج.م) — صفر = بدون',
-    f_adv_per_month: 'أقصى عدد طلبات سلفة في الشهر', f_adv_inst: 'عدد الأقساط الشهرية', f_req_location: 'اطلب موقع الموظف وقت المأمورية (دبوس ثابت)',
+    nav_mypay: 'حضوري ومرتبي', nav_team: 'بيانات فريقي', t_Advance: 'سلفة',
+    mypay_sub: 'حضورك وانصرافك ومرتبك وخصوماتك في مكان واحد. للعرض فقط.', team_sub: 'ابحث عن أي موظف في فريقك وشوف حضوره وخصوماته. بتظهر لك بيانات فريقك أنت بس.', readonly_note: 'للعرض فقط: مفيش تعديل ولا تحميل.',
+    team_pick: 'اختار موظف من فريقك عشان تشوف بياناته.', team_empty: 'لسه مفيش موظفين معيّنين عليك.',
+    f_notes: 'ملاحظات (اختياري)', f_area: 'المنطقة أو اسم المشروع', ph_area: 'مثلاً: العاصمة الإدارية - برج B', f_transport: 'هل فيه مصاريف انتقالات؟', f_transport_amt: 'مبلغ الانتقالات (ج.م)', f_adv_amount: 'مبلغ السلفة (ج.م)',
+    loc_hint: 'لما تضغط الزر هيتسجّل موقعك الحالي على الخريطة، ويظهر للمدير والموارد البشرية.', loc_getting: 'جارٍ تحديد موقعك…',
+    adv_hint: 'أقصى مبلغ للسلفة: {max} ج.م، وبيتخصم على {n} قسط شهري. عدد طلبات السلفة المتاحة لك الشهر ده: {left}.', adv_hint_nolimit: 'بيتخصم على {n} قسط شهري. عدد طلبات السلفة المتاحة لك الشهر ده: {left}.', adv_no_salary: 'لسه مفيش مرتب متسجّل ليك. كلّم الموارد البشرية عشان تقدر تطلب سلفة.',
+    btn_submit_Leave: 'إرسال طلب إجازة', btn_submit_Permission: 'إرسال طلب إذن', btn_submit_Mission: 'طلب مأمورية وتسجيل موقعي', btn_submit_Advance: 'إرسال طلب سلفة',
+    err_PAST_MONTH: 'تقدر تختار تاريخ قديم بس لو هو جوه الشهر الحالي', err_BAD_AMOUNT: 'اكتب مبلغ صحيح أكبر من صفر', err_NO_LOCATION: 'لازم نسجّل موقعك وقت المأمورية. شغّل خدمة الموقع في المتصفح وجرّب تاني',
+    err_ADV_MAX: 'المبلغ أكبر من الحد الأقصى المسموح للسلفة', err_ADV_LIMIT: 'وصلت للحد الأقصى لعدد طلبات السلفة في الشهر ده', err_ADV_NO_SALARY: 'لسه مفيش مرتب متسجّل ليك',
+    err_geo_denied: 'لازم تسمح للموقع بالوصول لمكانك عشان نسجّل المأمورية. افتح إعدادات المتصفح، واسمح بالموقع، وجرّب تاني.', err_geo_unavailable: 'مش قادرين نحدد موقعك. اتأكد إن خدمة الموقع (GPS) شغّالة وجرّب تاني.',
+    det_advance: 'سلفة بمبلغ {amount} ج.م، بتتخصم على {n} قسط', exp_amt: 'مصاريف انتقالات: {amount} ج.م', note_label: 'ملاحظات: {note}', view_location: 'عرض الموقع على الخريطة',
+    sum_transport: 'بدل الانتقالات (بيتضاف)', sum_adv: 'قسط السلفة المخصوم', sum_adv_left: 'المتبقي من السلف', msn_title: 'المأموريات', col_notes: 'ملاحظات', col_area: 'المنطقة / المشروع', col_amount: 'المبلغ', col_link: 'رابط الموقع',
+    col_adv: 'قسط السلفة (خصم)', col_adv_left: 'المتبقي من السلفة', col_transport: 'بدل الانتقالات (إضافة)',
+    adv_rules_title: 'قواعد السلف والمأموريات', adv_rules_hint: 'أقصى مبلغ للسلفة هو الأقل بين نسبة من المرتب ومبلغ ثابت تحدده. والقسط بيتخصم من المرتب تلقائي كل شهر.', f_adv_pct: 'أقصى نسبة من المرتب (%) — اكتب 0 لو مفيش حد', f_adv_max: 'أقصى مبلغ ثابت (ج.م) — اكتب 0 لو مفيش حد',
+    f_adv_per_month: 'أقصى عدد طلبات سلفة في الشهر', f_adv_inst: 'عدد الأقساط الشهرية', f_req_location: 'اطلب تسجيل موقع الموظف وقت المأمورية',
 
     col_emps: 'عدد الموظفين', col_period: 'الفترة', nav_finance: 'المالية', d_holiday: 'إجازة رسمية', u_min: 'دقيقة',
-    cycle_title: 'شهر المرتبات', f_cycle_start: 'الشهر عندنا بيبدأ يوم', cycle_hint: 'مثلاً لو اخترت 26، شهر أكتوبر بيمتد من 26 سبتمبر لـ 25 أكتوبر. اسم الشهر هو الشهر اللي بيخلص فيه. ده بيتطبق على الحضور والمرتبات ورصيد الأذونات الشهري.', period_range: 'من {from} إلى {to}',
-    abs_title: 'قواعد الغياب والإجازات', f_absent_days: 'غياب من غير سبب ولا إذن: يتخصم (يوم)', f_beyond_days: 'إجازة معتمدة بعد نفاذ رصيد الإجازات: يتخصم (يوم)', f_allow_beyond: 'اسمح بطلب إجازة بعد نفاذ الرصيد (بتتخصم)', f_deduct_leave_all: 'اخصم الإجازة المعتمدة حتى لو جوه الرصيد',
-    ot_title: 'قواعد الأوفر تايم', ot_hint: 'الأوفر تايم بيتحسب بسعر الدقيقة من المرتب العادي (المرتب ÷ أيام الشهر ÷ دقايق الشيفت). مش بيظهر للموظف، وبيظهر للمدير عن فريقه وللـ HR.',
-    f_ot_min: 'أقل مدة تتحسب أوفر تايم (دقيقة)', f_ot_mult_normal: 'معامل الأوفر تايم في أيام الشغل', f_ot_mult_off: 'معامل الأوفر تايم في يوم الراحة الأسبوعية', f_ot_mult_hol: 'معامل الأوفر تايم في الإجازات الرسمية', f_ot_include: 'ضيف الأوفر تايم على المرتب', f_ot_offset: 'اخصم التأخيرات من الأوفر تايم',
-    ot_law_note: 'تنبيه: قانون العمل المصري بيحدد عادةً زيادة على أجر الساعات الإضافية (بتختلف بين النهار والليل ويوم الراحة والإجازات الرسمية). الافتراضي هنا 1، يعني نفس سعر الدقيقة العادي زي ما طلبت. غيّره حسب سياسة الشركة والقانون الساري.',
-    hol_title: 'الإجازات الرسمية', hol_hint: 'اليوم بيتكتب عليه "إجازة رسمية"، ومبيتحسبش غياب ولا من رصيد الإجازات، والشغل فيه بيتحسب أوفر تايم.', btn_gen_holidays: 'إضافة إجازات مصر الرسمية لسنة {y}',
-    hol_approx: 'تواريخ الأعياد الهجرية تقديرية حسب التقويم. راجعها مع القرار الرسمي وعدّلها لو اختلفت.', f_hol_date: 'التاريخ', f_hol_name: 'اسم الإجازة', btn_add_holiday: 'إضافة إجازة', toast_hol_added: 'اتضافت {n} إجازة', toast_hol_deleted: 'الإجازة اتمسحت', hol_empty: 'مفيش إجازات متسجلة للسنة دي', hol_est: 'تقديري',
-    sum_ot: 'الأوفر تايم', sum_ot_amt: 'قيمة الأوفر تايم', sum_holidays: 'إجازات رسمية', col_ot_min: 'أوفر تايم (دقيقة)', col_ot_amt: 'قيمة الأوفر تايم', col_absent_amt: 'خصم الغياب', col_late_amt: 'خصم التأخير', col_leave_amt: 'خصم الإجازات', th_ot: 'أوفر تايم (دقيقة)',
-    bulk_selected: 'اتحدد {n} موظف', btn_bulk_freeze: 'تجميد المحدد', btn_bulk_unfreeze: 'إلغاء تجميد المحدد', btn_bulk_delete: 'مسح المحدد', btn_clear_sel: 'إلغاء التحديد', sel_all: 'تحديد الكل',
-    confirm_bulk_delete: 'هتمسح {n} موظف نهائياً. متأكد؟', confirm_bulk_freeze: 'تجمّد {n} حساب؟', confirm_bulk_unfreeze: 'ترجّع {n} حساب شغّال؟', toast_bulk: 'تم على {n} موظف',
-    f_code_edit: 'كود الموظف', code_hint: 'لو غيّرت الكود بينتقل معاه طلباته ورصيد الأذونات. بصمات الجهاز بتتربط بالكود الجديد بس.', code_auto_hint: 'الكود بيتولّد تلقائي: 0001، 0002، 0003... وبيتخطى أي كود موجود.',
-    dept_fin: 'المالية', dept_fin_hint: 'القسم اللي عليه علامة "المالية" بيظهرله صفحة المالية في القايمة.', f_dept_finance: 'ده قسم المالية (تظهر لأعضائه صفحة المالية)', toast_dept_feat: 'إعدادات القسم اتحفظت', btn_dept_fin: 'صفحة المالية للقسم ده',
-    fin_sub: 'مرتبات الشهر وخصوماتها وسلفها وأوفر تايمها في مكان واحد.', fin_total_salaries: 'إجمالي المرتبات الأساسية', fin_penalties: 'إجمالي الخصومات والجزاءات', fin_absent: 'خصم الغياب', fin_late: 'خصم التأخير', fin_leave: 'خصم الإجازات',
-    fin_adv: 'أقساط السلف المخصومة', fin_adv_out: 'إجمالي السلف المتبقية', fin_transport: 'بدل الانتقالات', fin_ot: 'الأوفر تايم', fin_net: 'صافي المرتبات المستحقة', fin_emps: 'عدد الموظفين', fin_by_dept: 'حسب القسم',
-    fin_top: 'أكتر الخصومات', fin_adv_table: 'السلف المتبقية', fin_ot_table: 'الأوفر تايم', fin_all: 'كشف المرتبات', fin_no_dept: 'بدون قسم', btn_export_fin: 'تصدير ملخص المالية (Excel)', fin_readonly: 'عرض فقط. التصدير للـ HR بس.',
+    cycle_title: 'بداية ونهاية شهر المرتبات', f_cycle_start: 'شهر المرتبات عندنا بيبدأ يوم', cycle_hint: 'مثال: لو اخترت 26، يبقى شهر أكتوبر من 26 سبتمبر لحد 25 أكتوبر. اسم الشهر هو الشهر اللي بينتهي فيه. ده بيتطبق على الحضور والمرتبات ورصيد الأذونات الشهري.', period_range: 'من {from} إلى {to}',
+    abs_title: 'قواعد الغياب والإجازات', f_absent_days: 'الغياب بدون إذن ولا إجازة: عدد الأيام اللي تتخصم', f_beyond_days: 'إجازة معتمدة بعد انتهاء الرصيد: عدد الأيام اللي تتخصم عن كل يوم', f_allow_beyond: 'اسمح بطلب إجازة حتى لو الرصيد خلص (وبتتخصم)', f_deduct_leave_all: 'اخصم الإجازة المعتمدة حتى لو لسه في رصيد',
+    ot_title: 'قواعد الوقت الإضافي (أوفر تايم)', ot_hint: 'الوقت الإضافي بيتحسب بسعر الدقيقة من المرتب العادي: المرتب ÷ أيام الشهر ÷ دقايق الشيفت. مش بيظهر للموظف، وبيظهر للمدير عن فريقه وللموارد البشرية والمالية.',
+    f_ot_min: 'أقل مدة تتحسب وقت إضافي (بالدقايق)', f_ot_mult_normal: 'مضاعف السعر في أيام العمل', f_ot_mult_off: 'مضاعف السعر في يوم الراحة الأسبوعية', f_ot_mult_hol: 'مضاعف السعر في الإجازات الرسمية', f_ot_include: 'ضيف الوقت الإضافي على المرتب', f_ot_offset: 'اخصم التأخير من الوقت الإضافي',
+    ot_law_note: 'ملحوظة: قانون العمل المصري بيحدد عادةً زيادة على أجر الساعات الإضافية، وبتختلف حسب الوقت (نهار أو ليل) ويوم الراحة والإجازات الرسمية. المضاعف هنا مبدئيًا 1، يعني نفس سعر الدقيقة العادي زي ما طلبت. غيّره حسب سياسة الشركة والقانون الساري. دي مش استشارة قانونية.',
+    hol_title: 'الإجازات الرسمية', hol_hint: 'اليوم بيتكتب عليه "إجازة رسمية"، ومش بيتحسب غياب ولا بيتخصم من رصيد الإجازات، والشغل فيه بيتحسب وقت إضافي.', btn_gen_holidays: 'إضافة إجازات مصر الرسمية لسنة {y}',
+    hol_approx: 'تواريخ الأعياد الهجرية تقريبية حسب التقويم. راجعها مع القرار الرسمي وعدّلها لو اختلفت.', f_hol_date: 'التاريخ', f_hol_name: 'اسم الإجازة', btn_add_holiday: 'إضافة إجازة', toast_hol_added: 'اتضافت {n} إجازة', toast_hol_deleted: 'الإجازة اتمسحت', hol_empty: 'مفيش إجازات متسجلة للسنة دي', hol_est: 'تقريبي',
+    sum_ot: 'الوقت الإضافي (أوفر تايم)', sum_ot_amt: 'قيمة الوقت الإضافي', sum_holidays: 'الإجازات الرسمية', col_ot_min: 'وقت إضافي (دقيقة)', col_ot_amt: 'قيمة الوقت الإضافي', col_absent_amt: 'خصم الغياب', col_late_amt: 'خصم التأخير', col_leave_amt: 'خصم الإجازات', th_ot: 'وقت إضافي (دقيقة)',
+    bulk_selected: 'تم تحديد {n} موظف', btn_bulk_freeze: 'تجميد المحدَّدين', btn_bulk_unfreeze: 'إلغاء تجميد المحدَّدين', btn_bulk_delete: 'مسح المحدَّدين', btn_clear_sel: 'إلغاء التحديد', sel_all: 'تحديد الكل',
+    confirm_bulk_delete: 'هتمسح {n} موظف نهائيًا ومش هتقدر ترجّعهم. متأكد؟', confirm_bulk_freeze: 'هتجمّد {n} حساب. متأكد؟', confirm_bulk_unfreeze: 'هترجّع {n} حساب للعمل. متأكد؟', toast_bulk: 'تم التنفيذ على {n} موظف',
+    f_code_edit: 'كود الموظف', code_hint: 'لو غيّرت الكود، طلبات الموظف ورصيد أذوناته بيتنقلوا معاه. أما بصمات الجهاز فبتتربط بالكود الجديد من ساعتها بس.', code_auto_hint: 'لو سبت الكود فاضي هيتحدد تلقائي بالترتيب: 0001، 0002، 0003... وبيتخطى أي كود مستخدم.',
+    dept_fin: 'المالية', dept_fin_hint: 'أي قسم عليه علامة "المالية" بتظهر لأعضائه صفحة المالية في القايمة.', f_dept_finance: 'ده قسم المالية (أعضاؤه يشوفوا صفحة المالية)', toast_dept_feat: 'إعدادات القسم اتحفظت', btn_dept_fin: 'تفعيل صفحة المالية لهذا القسم',
+    fin_sub: 'مرتبات الشهر وخصوماتها والسلف والوقت الإضافي في مكان واحد.', fin_total_salaries: 'إجمالي المرتبات الأساسية', fin_penalties: 'إجمالي الخصومات', fin_absent: 'خصم الغياب', fin_late: 'خصم التأخير', fin_leave: 'خصم الإجازات',
+    fin_adv: 'أقساط السلف المخصومة', fin_adv_out: 'إجمالي السلف المتبقية', fin_transport: 'بدل الانتقالات', fin_ot: 'الوقت الإضافي', fin_net: 'صافي المرتبات المستحقة', fin_emps: 'عدد الموظفين', fin_by_dept: 'حسب القسم',
+    fin_top: 'أكبر الخصومات', fin_adv_table: 'السلف المتبقية', fin_ot_table: 'الوقت الإضافي', fin_all: 'كشف المرتبات', fin_no_dept: 'بدون قسم', btn_export_fin: 'تصدير ملخص المالية (Excel)', fin_readonly: 'للعرض فقط. التصدير متاح للموارد البشرية.',
     fin_opts: 'خيارات الحساب', fin_none: 'مفيش بيانات للفترة دي', fin_cost: 'إجمالي تكلفة المرتبات',
+
+    nav_brand: 'هوية الشركة', brand_sub: 'غيّر اسم الشركة واللوجو والألوان، والموقع كله بيتغيّر. الصفحة دي لحساب المالك بس.', brand_company: 'بيانات الشركة',
+    f_company_name: 'اسم الشركة', f_company_name_ar: 'اسم الشركة بالعربي (اختياري)', f_tagline: 'الشعار النصي (اختياري)', f_logo_url: 'رابط اللوجو للإيميلات (اختياري)',
+    logo_url_hint: 'الإيميل بيحتاج رابط مباشر يبدأ بـ https:// للوجو (بعد ما ترفعه على الموقع أو أي استضافة). من غيره بيظهر اسم الشركة بدل اللوجو.',
+    brand_logo: 'اللوجو', btn_upload_logo: 'رفع لوجو', btn_remove_logo: 'مسح اللوجو',
+    logo_hint: 'اللوجو بيظهر على خلفية غامقة، فاستخدم نسخة كتابتها فاتحة. الأفضل PNG بخلفية شفافة، وبيتصغّر تلقائي لو كبير.',
+    logo_too_big: 'اللوجو كبير أوي. جرّب صورة أصغر.', logo_bad_type: 'الملف لازم يكون صورة PNG أو JPG أو WEBP أو SVG',
+    brand_colors: 'الألوان', brand_presets: 'ألوان جاهزة', f_primary: 'اللون الأساسي (بدل الذهبي)', f_base: 'لون الخلفية الغامق', f_hero: 'ألوان الجريدينت في الهيدر (اختياري)',
+    f_hero_from: 'بداية الجريدينت', f_hero_mid: 'منتصف الجريدينت', f_hero_to: 'نهاية الجريدينت', auto_color: 'تلقائي', brand_preview: 'معاينة',
+    btn_save_brand: 'حفظ هوية الشركة', btn_reset_brand: 'الرجوع للشكل الافتراضي', confirm_reset_brand: 'هترجّع اسم الشركة واللوجو والألوان للشكل الافتراضي. متأكد؟',
+    toast_brand_saved: 'اتحفظت هوية الشركة وهتظهر لكل المستخدمين', brand_owner_only: 'الصفحة دي لحساب المالك بس',
+    err_BAD_COLOR: 'اللون لازم يكون بصيغة #RRGGBB', err_BAD_LOGO: 'اللوجو غير صالح أو حجمه كبير', err_BAD_URL: 'الرابط لازم يبدأ بـ https://',
     set_sub: 'غيّر كلمة المرور وظبّط تنبيهات الإيميل.', pw_title: 'تغيير كلمة المرور',
     f_cur_pw: 'كلمة المرور الحالية', f_new_pw: 'كلمة المرور الجديدة', f_conf_pw: 'تأكيد كلمة المرور الجديدة', btn_change_pw: 'تغيير كلمة المرور',
     pw_mismatch: 'كلمتين المرور مش زي بعض', toast_pw: 'كلمة المرور اتغيّرت',
@@ -209,7 +222,7 @@ const I18N = {
     role_Employee: 'Employee', role_Manager: 'Line manager', role_HR: 'HR',
     loading: 'Loading…', btn_close: 'Close', btn_no: 'No, go back', btn_yes: 'Yes, continue', btn_save: 'Save', btn_copy: 'Copy', copied: 'Copied',
 
-    login_h: 'Welcome to the JMG Portal', login_p: 'Sign in with your email or employee ID to pick up where you left off.', login_card: 'Sign in',
+    login_h: 'Welcome to the {company} Portal', login_p: 'Sign in with your email or employee ID to pick up where you left off.', login_card: 'Sign in',
     f_login: 'Email or employee ID', f_password: 'Password', btn_login: 'Sign in',
 
     err_BAD_LOGIN: "Those details don't match. Check and try again.", err_FROZEN: 'This account is frozen. Please contact HR.',
@@ -347,6 +360,18 @@ const I18N = {
     fin_adv: 'Advance installments deducted', fin_adv_out: 'Total advances outstanding', fin_transport: 'Transport allowances', fin_ot: 'Overtime', fin_net: 'Net payroll due', fin_emps: 'Employees', fin_by_dept: 'By department',
     fin_top: 'Largest deductions', fin_adv_table: 'Outstanding advances', fin_ot_table: 'Overtime', fin_all: 'Payroll sheet', fin_no_dept: 'No department', btn_export_fin: 'Export finance summary (Excel)', fin_readonly: 'View only. Export is for HR.',
     fin_opts: 'Calculation options', fin_none: 'No data for this period', fin_cost: 'Total payroll cost',
+
+    nav_brand: 'Company identity', brand_sub: 'Change the company name, logo and colours and the whole site follows. This page is for the owner account only.', brand_company: 'Company details',
+    f_company_name: 'Company name', f_company_name_ar: 'Company name in Arabic (optional)', f_tagline: 'Tagline (optional)', f_logo_url: 'Logo link for emails (optional)',
+    logo_url_hint: 'Emails need a direct https:// link to the logo (after you upload it to the site or any hosting). Without it the company name is shown instead.',
+    brand_logo: 'Logo', btn_upload_logo: 'Upload logo', btn_remove_logo: 'Remove logo',
+    logo_hint: 'The logo is shown on a dark background, so use a version with light lettering. A PNG with a transparent background is best; big images are scaled down automatically.',
+    logo_too_big: 'The logo is too big. Try a smaller image.', logo_bad_type: 'The file must be a PNG, JPG, WEBP or SVG image',
+    brand_colors: 'Colours', brand_presets: 'Ready-made colours', f_primary: 'Main colour (replaces the gold)', f_base: 'Dark background colour', f_hero: 'Header gradient colours (optional)',
+    f_hero_from: 'Gradient start', f_hero_mid: 'Gradient middle', f_hero_to: 'Gradient end', auto_color: 'Auto', brand_preview: 'Preview',
+    btn_save_brand: 'Save company identity', btn_reset_brand: 'Back to the default look', confirm_reset_brand: 'Reset the company name, logo and colours to the default look. Continue?',
+    toast_brand_saved: 'Company identity saved. Everybody will see it', brand_owner_only: 'This page is for the owner account only',
+    err_BAD_COLOR: 'The colour must look like #RRGGBB', err_BAD_LOGO: 'The logo is invalid or too big', err_BAD_URL: 'The link must start with https://',
     set_sub: 'Change your password and set up email alerts.', pw_title: 'Change password',
     f_cur_pw: 'Current password', f_new_pw: 'New password', f_conf_pw: 'Confirm new password', btn_change_pw: 'Change password',
     pw_mismatch: "The two passwords don't match", toast_pw: 'Password changed',
@@ -366,7 +391,7 @@ function t(key, vars) {
   let s = I18N[State.lang] && I18N[State.lang][key];
   if (s == null) s = I18N.ar[key];
   if (s == null) return key;
-  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
+  if (vars || s.indexOf('{company}') > -1) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : k === 'company' ? Brand.name(State.lang) : vars ? '' : m));
   return s;
 }
 const errMsg = e => (I18N[State.lang]['err_' + (e && e.code)] || t('err_UNKNOWN'));
@@ -376,7 +401,7 @@ function applyI18n(root = document) {
   $$('[data-i18n]', root).forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-ph]', root).forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('[data-i18n-title]', root).forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
-  document.title = t('app_name') + ' | JMG';
+  document.title = t('app_name') + ' | ' + Brand.name(State.lang);
 }
 function setLang(l) {
   State.lang = l;
@@ -569,7 +594,7 @@ function initParticles() {
     ctx.clearRect(0, 0, W, H);
     const dark = State.theme === 'dark';
     ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-    const core = dark ? '246,214,140' : '190,134,34', glow = dark ? '232,183,84' : '201,154,53';
+    const R = Brand.rgbs(), core = R.light, glow = R.gold;
     for (const p of P) {
       const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
       if (d < 220) { const f = (1 - d / 220) * .06; p.vx += dx / d * f; p.vy += dy / d * f; }
@@ -596,7 +621,7 @@ function initParticles() {
 }
 
 /* ------------------------------------------------ app shell (sidebar + topbar + bell) */
-const logoHTML = () => `<a class="logo-full" href="${homeFor((Session.get()||{user:{}}).user.role)}"><img src="${esc(CFG.LOGO)}" alt="JMG Real Estate" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="logo-text">JMG Real Estate</span></a>`;
+const logoHTML = () => `<a class="logo-full" href="${homeFor((Session.get() || { user: {} }).user.role)}"><img src="${esc(Brand.logoSrc(CFG.LOGO))}" alt="${esc(Brand.name(State.lang))}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="logo-text">${esc(Brand.name(State.lang))}</span></a>`;
 function navItems(user) {
   const role = user.role, a = [];
   if (role === 'HR') a.push(['hr', 'shield', 'nav_hr']);
@@ -606,6 +631,7 @@ function navItems(user) {
   a.push(['mypay', 'wallet', 'nav_mypay']);
   if (role === 'HR') a.push(['attendance', 'clock', 'nav_attendance']);
   if (role === 'HR' || user.canFinance) a.push(['finance', 'wallet', 'nav_finance']);       // directly under attendance
+  if (user.owner) a.push(['brand', 'sliders', 'nav_brand']);                           // company identity: visible to the hidden owner account only
   a.push(['settings', 'sliders', 'nav_settings']);
   return a;
 }
@@ -694,12 +720,14 @@ function bg(action, payload) {
 }
 // light polling: asks the server "did anything change?" every ~25s (only while the tab is visible) and reloads only if yes
 function watch(onChange) {
-  let last = null, busy = false;
+  let last = null, lastB = null, busy = false;
   async function tick() {
     if (document.hidden || busy) return;
     busy = true;
     try {
       const d = await call('ping');
+      if (lastB !== null && d.b !== lastB) refreshBrand();
+      lastB = d.b;
       if (last !== null && d.v !== last) { onChange(); loadNotifs(true); }
       last = d.v;
     } catch (e) { /* ignore */ }
@@ -710,6 +738,23 @@ function watch(onChange) {
   tick();
 }
 
+// paints the parts of the page that carry the company name / logo (after the brand loaded or changed)
+function paintBrand() {
+  const name = Brand.name(State.lang);
+  $$('.logo-full').forEach(el => { const im = $('img', el), tx = $('.logo-text', el); if (im) { im.style.display = ''; im.src = Brand.logoSrc(CFG.LOGO); im.alt = name; } if (tx) { tx.textContent = name; tx.style.display = 'none'; } });
+  const tg = $('#tagline'); if (tg) { const v = Brand.get().tagline; tg.textContent = v; tg.hidden = !v; }
+  document.title = t('app_name') + ' | ' + name;
+  applyI18n();
+}
+let brandBusy = false;
+async function refreshBrand() {                                    // pull the saved identity; apply only when it changed
+  if (!CFG.API_URL || brandBusy) return;
+  brandBusy = true;
+  try { const b = await call('brand'); if (b && (b.v !== Brand.get().v || b.name !== Brand.get().name)) { Brand.apply(b, true); paintBrand(); } } catch (e) { /* keep the cached look */ }
+  brandBusy = false;
+}
+Brand.onChange(() => { if (document.body) paintBrand(); });
+
 function boot(opts) {
   if (/\.html$/.test(location.pathname) && history.replaceState) {
     history.replaceState(null, '', location.pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') + location.search + location.hash);
@@ -719,6 +764,7 @@ function boot(opts) {
   document.documentElement.dir = State.lang === 'ar' ? 'rtl' : 'ltr';
   document.body.dataset.page = opts.page;
   const s = Session.get();
+  paintBrand(); refreshBrand();
   if (opts.page === 'login') {
     if (s) { location.replace(homeFor(s.user.role)); return; }
     applyI18n(); wireToggles();
@@ -744,7 +790,7 @@ function downloadCreds(created) {
   ws['!cols'] = [12, 28, 18, 20, 18].map(w => ({ wch: w }));
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: State.lang === 'ar' }] };
   XLSX.utils.book_append_sheet(wb, ws, t('users_title'));
-  XLSX.writeFile(wb, 'JMG-new-employees-' + isoDate(new Date()) + '.xlsx');
+  XLSX.writeFile(wb, Brand.slug() + '-new-employees-' + isoDate(new Date()) + '.xlsx');
 }
 function showImportResult(r) {
   const warnE = r.warnings.filter(w => w.code === 'BAD_EMAIL').length, warnC = r.warnings.filter(w => w.code === 'BAD_CODE').length;
@@ -760,7 +806,7 @@ function showImportResult(r) {
 
 window.App = {
   CFG, $, $$, esc, icon, t, call, cache, Session, State, boot, toast, modal, confirmDialog, errMsg, applyI18n, setBusy,
-  badge, describe, typeCell, typeLabel, lockedCell, countUp, stagger, initTilt, fmtNum, r2, homeFor, loadNotifs: () => loadNotifs(true), logoHTML, locale,
+  Brand, refreshBrand, paintBrand, badge, describe, typeCell, typeLabel, lockedCell, countUp, stagger, initTilt, fmtNum, r2, homeFor, loadNotifs: () => loadNotifs(true), logoHTML, locale,
   workingDays, hoursBetween, monthKey, isoDate, parseD, nm, downloadCreds, showImportResult,
   bg, watch,
   onLang: f => langListeners.push(f)

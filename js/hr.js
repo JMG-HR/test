@@ -482,7 +482,7 @@ async function exportExcel(ov) {
     XLSX.utils.book_append_sheet(wb, sheetFrom(H.att, att, attW), t('sheet_att'));
   }
   const who = emp || (dept ? dept.replace(/[^\w]+/g, '_') : 'All');
-  XLSX.writeFile(wb, `JMG-HR-${who}-${from || to ? (from || 'start') + '_' + (to || 'now') : 'AllData'}.xlsx`);
+  XLSX.writeFile(wb, `${A.Brand.slug()}-HR-${who}-${from || to ? (from || 'start') + '_' + (to || 'now') : 'AllData'}.xlsx`);
   toast(t('export_done'));
 }
 
@@ -498,7 +498,7 @@ function downloadTemplate() {
   const ws = XLSX.utils.aoa_to_sheet([H, ...rows]); ws['!cols'] = [10, 24, 20, 16, 26, 10, 14, 16, 22, 26].map(w => ({ wch: w }));
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: ar }] };
   XLSX.utils.book_append_sheet(wb, ws, t('imp_sheet'));
-  XLSX.writeFile(wb, 'JMG-employees-form.xlsx');
+  XLSX.writeFile(wb, A.Brand.slug() + '-employees-form.xlsx');
 }
 
 function openImport() {

@@ -81,7 +81,7 @@ function exportSummary() {
   add(t('fin_by_dept'), [[t('col_dept'), t('col_emps'), t('col_salary'), t('col_ded_amt'), t('col_net')], ...Object.keys(groups).sort().map(k => [k, groups[k].length, sum(groups[k], x => x.S.salary), sum(groups[k], x => x.S.deductAmount), sum(groups[k], x => x.S.net)])], [22, 12, 14, 14, 14]);
   add(t('fin_all'), [[t('col_code'), t('col_name'), t('col_dept'), t('col_salary'), t('col_absent_amt'), t('col_late_amt'), t('col_leave_amt'), t('col_ded_amt'), t('col_adv'), t('col_adv_left'), t('col_transport'), t('col_ot_amt'), t('col_net')],
     ...rows.map(x => [x.u.id, nm(x.u), x.u.department, x.S.salary, x.S.absentAmount, x.S.lateEff, x.S.leaveAmount, x.S.deductAmount, x.S.advanceDed, x.S.advanceLeft, x.S.transport, x.S.overtimeEff, x.S.net])], [10, 24, 16, 12, 12, 12, 12, 12, 12, 12, 12, 12, 14]);
-  XLSX.writeFile(wb, `JMG-Finance-${month}.xlsx`);
+  XLSX.writeFile(wb, `${A.Brand.slug()}-Finance-${month}.xlsx`);
   toast(t('export_done'));
 }
 

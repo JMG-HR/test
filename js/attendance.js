@@ -367,7 +367,7 @@ async function exportPayroll(ov) {
   });
   if (!any) { toast(t('pay_empty'), 'err'); return false; }
   const who = emp || (dept ? dept.replace(/[^\w]+/g, '_') : 'All');
-  XLSX.writeFile(wb, `JMG-Payroll-${who}-${all ? 'AllData' : from + '_' + to}.xlsx`);
+  XLSX.writeFile(wb, `${A.Brand.slug()}-Payroll-${who}-${all ? 'AllData' : from + '_' + to}.xlsx`);
   toast(t('export_done'));
 }
 
